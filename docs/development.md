@@ -28,6 +28,17 @@ run `python3 tools/test_quickstart.py --local` after committing. It fetches the 
 commit from your checkout into a fresh Blood project and checks that Luau returns
 `42`. CI runs the same example against that commit on GitHub.
 
+## Speed
+
+`tools/build_fast.sh` builds the CLI with a profile of the scripts in [blu/corpus/speed](../blu/corpus/speed/).
+To compare builds, give them to `tools/speed.py`, which runs the scripts in [tools/speed](../tools/speed/).
+
+```sh
+blood build blu.cli.main --release -o .blood/blu-old    # before a change
+blood build blu.cli.main --release -o .blood/blu-new    # after it
+tools/speed.py .blood/blu-old .blood/blu-new
+```
+
 ## Playground
 
 Install Node.js with npm and [a WebAssembly linker](../sandbox/wasm/README.md).

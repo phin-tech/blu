@@ -1,0 +1,3 @@
+local s = 0
+for i = 1, 20000000 do s = s + i % 7 end
+print(string.format("%d", s))
