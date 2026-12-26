@@ -267,17 +267,20 @@ priv fn compiling_session(rounds: f64, max_work: u64) -> blu.Session fails { blu
 }
 
 test "a script pays for what it compiles, and takes as many steps however they come" {
-    let whole = run_sliced(mut compiling_session(3.0, PLENTY)?, SESSION_COMPILES, 100 * PLENTY, 1)
+    let session = compiling_session(3.0, PLENTY)?
+    let whole = run_sliced(mut session, SESSION_COMPILES, 100 * PLENTY, 1)
     std.test.assert_eq("printed", whole.printed, "compiled\ncompiled\ncompiled\n")
     // It has 20,000 bytes.
     assert whole.used > 3 * 20_000
-    let sliced = run_sliced(mut compiling_session(3.0, PLENTY)?, SESSION_COMPILES, 1_000, 1_000)
+    let session = compiling_session(3.0, PLENTY)?
+    let sliced = run_sliced(mut session, SESSION_COMPILES, 1_000, 1_000)
     std.test.assert_eq("in slices", sliced.printed, whole.printed)
     assert sliced.used == whole.used && sliced.slices == (whole.used + 999) / 1_000
 }
 
 test "a script that compiles too much pays for each try" {
-    let run = run_sliced(mut compiling_session(5.0, 10_000)?, SESSION_COMPILES, 1_000, 1_000)
+    let session = compiling_session(5.0, 10_000)?
+    let run = run_sliced(mut session, SESSION_COMPILES, 1_000, 1_000)
     let error = "[string \"x = y + 1...\"]:300: ${blu.syntax.TOO_COMPLEX}\n"
     std.test.assert_eq("printed", run.printed, error.repeat(5))
     assert run.used > 5 * 10_000 && run.slices >= 50
@@ -298,7 +301,8 @@ test "a script without the steps for what it compiles stops, and can't catch tha
 }
 
 test "each source that a script compiles has a price, however short it is" {
-    let run = run_sliced(mut new_session()?, SESSION_LOADS_LITTLE, PLENTY, 1)
+    let session = new_session()?
+    let run = run_sliced(mut session, SESSION_LOADS_LITTLE, PLENTY, 1)
     assert run.used > 2_000 * 60
 }
 

@@ -28,6 +28,9 @@ pub struct Table {
     priv guarded: bool = false
 }
 
+/// Whether writing to it raises an error.
+pub fn Table.is_readonly(t: Table) -> bool { t.readonly }
+
 @derive(Copy)
 priv struct Entry { key: Key, value: Value }
 
