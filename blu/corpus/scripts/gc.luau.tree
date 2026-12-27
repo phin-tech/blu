@@ -23,7 +23,7 @@ options export
   (expr 36:0-36:18 (call 36:0-36:18 36:6-36:18 (global 36:0-36:5 'print') [ (string 36:6-36:17 "functions")]))
   (func 37:0-43:3 (indexname 37:9-37:15 : 'test'@37:11-37:15 (global 37:9-37:10 'a')) (function 37:0-43:3 1 'test' self ['self'#1 37:0-37:8 1] {37:18-43:0 end
    (while 38:2-42:5 do (binary 38:8-38:27 CompareLe (global 38:8-38:18 'contCreate') (global 38:22-38:27 'limit')) {38:30-42:2 end
-    (expr 39:4-39:80 (call 39:4-39:80 39:79-39:80 (call 39:4-39:78 39:15-39:78 (global 39:4-39:14 'loadstring') [ (call 39:15-39:77 39:29-39:77 (indexname 39:15-39:28 . 'format'@39:22-39:28 (global 39:15-39:21 'string')) [ (string 39:29-39:64 "function temp(a) return 'a%d' end") (global 39:66-39:76 'contCreate')])]) []))
+    (expr 39:4-39:97 (call 39:4-39:97 39:96-39:97 (call 39:4-39:95 39:15-39:95 (global 39:4-39:14 'loadstring') [ (call 39:15-39:77 39:29-39:77 (indexname 39:15-39:28 . 'format'@39:22-39:28 (global 39:15-39:21 'string')) [ (string 39:29-39:64 "function temp(a) return 'a%d' end") (global 39:66-39:76 'contCreate')]) (string 39:79-39:87 "GcTest") (false 39:89-39:94)]) []))
     (expr 40:4-40:54 (call 40:4-40:54 40:11-40:54 (global 40:4-40:10 'assert') [ (binary 40:11-40:53 CompareEq (call 40:11-40:17 40:16-40:17 (global 40:11-40:15 'temp') []) (call 40:21-40:53 40:35-40:53 (indexname 40:21-40:34 . 'format'@40:28-40:34 (global 40:21-40:27 'string')) [ (string 40:35-40:40 "a%d") (global 40:42-40:52 'contCreate')]))]))
     (assign 41:4-41:29 [ (global 41:4-41:14 'contCreate')] [ (binary 41:17-41:29 Add (global 41:17-41:27 'contCreate') (number 41:28-41:29 1))])})}))
   (expr 45:0-45:8 (call 45:0-45:8 self 45:7-45:8 (indexname 45:0-45:6 : 'test'@45:2-45:6 (global 45:0-45:1 'a')) []))
@@ -218,7 +218,7 @@ options export
       (expr 256:10-256:35 (call 256:10-256:35 256:25-256:35 (global 256:10-256:24 'collectgarbage') [ (string 256:25-256:34 "collect")]))})
      (assign 259:6-259:19 [ (local 259:6-259:12 'called'#59)] [ (true 259:15-259:19)])
      (return 260:6-260:14 [ (local 260:13-260:14 'k'#61)])})))])])
-    (let 263:4-263:85 ['f'#63 263:10-263:11 0] [ (call 263:14-263:85 263:25-263:85 (global 263:14-263:24 'loadstring') [ (string 263:25-263:84 "local s = 'some' .. tostring(1); return gcimport.value, s")])])
+    (let 263:4-263:108 ['f'#63 263:10-263:11 0] [ (call 263:14-263:108 263:25-263:108 (global 263:14-263:24 'loadstring') [ (string 263:25-263:84 "local s = 'some' .. tostring(1); return gcimport.value, s") (string 263:86-263:100 "GcImportTest") (false 263:102-263:107)])])
     (expr 264:4-264:18 (call 264:4-264:18 264:11-264:18 (global 264:4-264:10 'assert') [ (local 264:11-264:17 'called'#59)]))
     (let 266:4-266:20 ['a'#64 266:10-266:11 0] ['b'#65 266:13-266:14 0] [ (call 266:17-266:20 266:19-266:20 (local 266:17-266:18 'f'#63) [])])
     (expr 267:4-267:41 (call 267:4-267:41 267:11-267:41 (global 267:4-267:10 'assert') [ (binary 267:11-267:40 And (binary 267:11-267:23 CompareEq (local 267:11-267:12 'a'#64) (string 267:16-267:23 "value")) (binary 267:28-267:40 CompareEq (local 267:28-267:29 'b'#65) (string 267:33-267:40 "some1")))]))

@@ -1,0 +1,8 @@
+false	invalid argument #2 to 'extract' (field cannot be negative)
+false	invalid argument #3 to 'extract' (width must be positive)
+false	trying to access non-existent bits
+false	trying to access non-existent bits
+false	invalid argument #3 to 'replace' (field cannot be negative)
+false	invalid argument #4 to 'replace' (width must be positive)
+false	trying to access non-existent bits
+false	invalid argument #2 to 'extract' (field cannot be negative)

@@ -65,6 +65,8 @@ priv struct Field { at: u32, mask: u32 }
 priv fn field_arg(mut heap: blu.vm.Heap, args: [blu.vm.Value], at: u64, name: str) -> Field fails { blu.vm.Raise } {
     let start = int_arg(mut heap, args, at, name)?
     let width = optional_int(mut heap, args, at + 1, name, 1)?
-    if start < 0 || start > 31 || width < 1 || width > 32 - start { fail .Message("trying to access non-existent bits") }
+    if start < 0 { fail wrong_value(at, name, "field cannot be negative") }
+    if width < 1 { fail wrong_value(at + 1, name, "width must be positive") }
+    if start > 31 || width > 32 - start { fail .Message("trying to access non-existent bits") }
     Field { at: start.to_u32(), mask: 0xffff_ffff >> (32 - width).to_u32() }
 }

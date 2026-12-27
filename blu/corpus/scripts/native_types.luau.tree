@@ -1,0 +1,71 @@
+options export
+ {0:0-91:0 end
+  (expr 1:0-1:61 (call 1:0-1:61 1:6-1:61 (global 1:0-1:5 'print') [ (string 1:6-1:60 "testing native code generation with type annotations")]))
+  (func 3:0-7:3 (global 3:9-3:13 'call') (function 3:0-7:3 1 'call' ['fn'#0 3:14-3:16 1] ...3:18-3:21 {3:22-7:0 end
+   (let 4:2-4:32 ['ok'#1 4:8-4:10 1] ['res'#2 4:12-4:15 1] [ (call 4:18-4:32 4:24-4:32 (global 4:18-4:23 'pcall') [ (local 4:24-4:26 'fn'#0) (varargs 4:28-4:31)])])
+   (expr 5:2-5:12 (call 5:2-5:12 5:9-5:12 (global 5:2-5:8 'assert') [ (local 5:9-5:11 'ok'#1)]))
+   (return 6:2-6:12 [ (local 6:9-6:12 'res'#2)])}))
+  (func 9:0-13:3 (global 9:9-9:14 'ecall') (function 9:0-13:3 1 'ecall' ['fn'#3 9:15-9:17 1] ...9:19-9:22 {9:23-13:0 end
+   (let 10:2-10:32 ['ok'#4 10:8-10:10 1] ['err'#5 10:12-10:15 1] [ (call 10:18-10:32 10:24-10:32 (global 10:18-10:23 'pcall') [ (local 10:24-10:26 'fn'#3) (varargs 10:28-10:31)])])
+   (expr 11:2-11:16 (call 11:2-11:16 11:9-11:16 (global 11:2-11:8 'assert') [ (unary 11:9-11:15 Not (local 11:13-11:15 'ok'#4))]))
+   (return 12:2-12:42 [ (call 12:9-12:42 self 12:17-12:42 (indexname 12:9-12:16 : 'sub'@12:13-12:16 (local 12:9-12:12 'err'#5)) [ (binary 12:17-12:35 Add (call 12:17-12:31 self 12:26-12:31 (indexname 12:17-12:25 : 'find'@12:21-12:25 (local 12:17-12:20 'err'#5)) [ (string 12:26-12:30 ": ")]) (number 12:34-12:35 2)) (unary 12:37-12:41 Len (local 12:38-12:41 'err'#5))])])}))
+  (localfunc 15:0-18:3 ['add'#6 15:15-15:18 0] (function 15:0-18:3 1 'add' ['a'#7 15:19-15:20 1 (ref 15:22-15:28 'number'@15:22-15:28)] ['b'#8 15:30-15:31 1 (ref 15:33-15:39 'number'@15:33-15:39)] ['native'#9 15:41-15:47 1 (ref 15:49-15:56 'boolean'@15:49-15:56)] {15:57-18:0 end
+   (expr 16:2-16:31 (call 16:2-16:31 16:9-16:31 (global 16:2-16:8 'assert') [ (binary 16:9-16:30 CompareEq (local 16:9-16:15 'native'#9) (call 16:19-16:30 16:29-16:30 (global 16:19-16:28 'is_native') []))]))
+   (return 17:2-17:14 [ (binary 17:9-17:14 Add (local 17:9-17:10 'a'#7) (local 17:13-17:14 'b'#8))])}))
+  (expr 20:0-20:21 (call 20:0-20:21 20:5-20:21 (global 20:0-20:4 'call') [ (local 20:5-20:8 'add'#6) (number 20:10-20:11 1) (number 20:13-20:14 3) (true 20:16-20:20)]))
+  (expr 21:0-21:25 (call 21:0-21:25 21:6-21:25 (global 21:0-21:5 'ecall') [ (local 21:6-21:9 'add'#6) (nil 21:11-21:14) (number 21:16-21:17 2) (false 21:19-21:24)]))
+  (localfunc 23:0-26:3 ['isnil'#10 23:15-23:20 0] (function 23:0-26:3 1 'isnil' ['x'#11 23:21-23:22 1 (ref 23:24-23:27 'nil'@23:24-23:27)] {23:28-26:0 end
+   (expr 24:2-24:21 (call 24:2-24:21 24:9-24:21 (global 24:2-24:8 'assert') [ (call 24:9-24:20 24:19-24:20 (global 24:9-24:18 'is_native') [])]))
+   (return 25:2-25:14 [ (unary 25:9-25:14 Not (local 25:13-25:14 'x'#11))])}))
+  (expr 28:0-28:16 (call 28:0-28:16 28:5-28:16 (global 28:0-28:4 'call') [ (local 28:5-28:10 'isnil'#10) (nil 28:12-28:15)]))
+  (expr 29:0-29:15 (call 29:0-29:15 29:6-29:15 (global 29:0-29:5 'ecall') [ (local 29:6-29:11 'isnil'#10) (number 29:13-29:14 2)]))
+  (localfunc 31:0-34:3 ['isany'#12 31:15-31:20 0] (function 31:0-34:3 1 'isany' ['x'#13 31:21-31:22 1 (ref 31:24-31:27 'any'@31:24-31:27)] ['y'#14 31:29-31:30 1 (ref 31:32-31:38 'number'@31:32-31:38)] {31:39-34:0 end
+   (expr 32:2-32:21 (call 32:2-32:21 32:9-32:21 (global 32:2-32:8 'assert') [ (call 32:9-32:20 32:19-32:20 (global 32:9-32:18 'is_native') [])]))
+   (return 33:2-33:18 [ (unary 33:9-33:18 Not (unary 33:13-33:18 Not (local 33:17-33:18 'x'#13)))])}))
+  (expr 36:0-36:19 (call 36:0-36:19 36:5-36:19 (global 36:0-36:4 'call') [ (local 36:5-36:10 'isany'#12) (nil 36:12-36:15) (number 36:17-36:18 1)]))
+  (expr 37:0-37:17 (call 37:0-37:17 37:5-37:17 (global 37:0-37:4 'call') [ (local 37:5-37:10 'isany'#12) (number 37:12-37:13 2) (number 37:15-37:16 1)]))
+  (expr 38:0-38:18 (call 38:0-38:18 38:5-38:18 (global 38:0-38:4 'call') [ (local 38:5-38:10 'isany'#12) (table 38:12-38:14) (number 38:16-38:17 1)]))
+  (localfunc 40:0-43:3 ['optstring'#15 40:15-40:24 0] (function 40:0-43:3 1 'optstring' ['s'#16 40:25-40:26 1 (union 40:28-40:35 (ref 40:28-40:34 'string'@40:28-40:34) (optional 40:34-40:35))] {40:36-43:0 end
+   (expr 41:2-41:21 (call 41:2-41:21 41:9-41:21 (global 41:2-41:8 'assert') [ (call 41:9-41:20 41:19-41:20 (global 41:9-41:18 'is_native') [])]))
+   (return 42:2-42:34 [ (ifelse 42:9-42:34 then else (local 42:12-42:13 's'#16) (binary 42:19-42:25 Concat (local 42:19-42:20 's'#16) (string 42:22-42:25 "2")) (string 42:31-42:34 "3"))])}))
+  (expr 45:0-45:35 (call 45:0-45:35 45:7-45:35 (global 45:0-45:6 'assert') [ (binary 45:7-45:34 CompareEq (call 45:7-45:27 45:12-45:27 (global 45:7-45:11 'call') [ (local 45:12-45:21 'optstring'#15) (nil 45:23-45:26)]) (string 45:31-45:34 "3"))]))
+  (expr 46:0-46:44 (call 46:0-46:44 46:7-46:44 (global 46:0-46:6 'assert') [ (binary 46:7-46:43 CompareEq (call 46:7-46:31 46:12-46:31 (global 46:7-46:11 'call') [ (local 46:12-46:21 'optstring'#15) (string 46:23-46:30 "two: ")]) (string 46:35-46:43 "two: 2"))]))
+  (expr 47:0-47:19 (call 47:0-47:19 47:6-47:19 (global 47:0-47:5 'ecall') [ (local 47:6-47:15 'optstring'#15) (number 47:17-47:18 2)]))
+  (localfunc 49:0-49:64 ['checktable'#17 49:15-49:25 0] (function 49:0-49:64 1 'checktable' ['a'#18 49:26-49:27 1 (tabletype 49:29-49:39 (prop 49:30-49:31 'x' (ref 49:32-49:38 'number'@49:32-49:38)))] {49:40-49:61 end
+   (expr 49:41-49:60 (call 49:41-49:60 49:48-49:60 (global 49:41-49:47 'assert') [ (call 49:48-49:59 49:58-49:59 (global 49:48-49:57 'is_native') [])]))}))
+  (localfunc 50:0-50:65 ['checkfunction'#19 50:15-50:28 0] (function 50:0-50:65 1 'checkfunction' ['a'#20 50:29-50:30 1 (functype 50:32-50:40 [] -> (pack 50:38-50:40 []))] {50:41-50:62 end
+   (expr 50:42-50:61 (call 50:42-50:61 50:49-50:61 (global 50:42-50:48 'assert') [ (call 50:49-50:60 50:59-50:60 (global 50:49-50:58 'is_native') [])]))}))
+  (localfunc 51:0-51:61 ['checkthread'#21 51:15-51:26 0] (function 51:0-51:61 1 'checkthread' ['a'#22 51:27-51:28 1 (ref 51:30-51:36 'thread'@51:30-51:36)] {51:37-51:58 end
+   (expr 51:38-51:57 (call 51:38-51:57 51:45-51:57 (global 51:38-51:44 'assert') [ (call 51:45-51:56 51:55-51:56 (global 51:45-51:54 'is_native') [])]))}))
+  (localfunc 52:0-52:65 ['checkuserdata'#23 52:15-52:28 0] (function 52:0-52:65 1 'checkuserdata' ['a'#24 52:29-52:30 1 (ref 52:32-52:40 'userdata'@52:32-52:40)] {52:41-52:62 end
+   (expr 52:42-52:61 (call 52:42-52:61 52:49-52:61 (global 52:42-52:48 'assert') [ (call 52:49-52:60 52:59-52:60 (global 52:49-52:58 'is_native') [])]))}))
+  (localfunc 53:0-53:61 ['checkvector'#25 53:15-53:26 0] (function 53:0-53:61 1 'checkvector' ['a'#26 53:27-53:28 1 (ref 53:30-53:36 'vector'@53:30-53:36)] {53:37-53:58 end
+   (expr 53:38-53:57 (call 53:38-53:57 53:45-53:57 (global 53:38-53:44 'assert') [ (call 53:45-53:56 53:55-53:56 (global 53:45-53:54 'is_native') [])]))}))
+  (localfunc 54:0-54:61 ['checkbuffer'#27 54:15-54:26 0] (function 54:0-54:61 1 'checkbuffer' ['a'#28 54:27-54:28 1 (ref 54:30-54:36 'buffer'@54:30-54:36)] {54:37-54:58 end
+   (expr 54:38-54:57 (call 54:38-54:57 54:45-54:57 (global 54:38-54:44 'assert') [ (call 54:45-54:56 54:55-54:56 (global 54:45-54:54 'is_native') [])]))}))
+  (localfunc 55:0-55:65 ['checkoptbuffer'#29 55:15-55:29 0] (function 55:0-55:65 1 'checkoptbuffer' ['a'#30 55:30-55:31 1 (union 55:33-55:40 (ref 55:33-55:39 'buffer'@55:33-55:39) (optional 55:39-55:40))] {55:41-55:62 end
+   (expr 55:42-55:61 (call 55:42-55:61 55:49-55:61 (global 55:42-55:48 'assert') [ (call 55:49-55:60 55:59-55:60 (global 55:49-55:58 'is_native') [])]))}))
+  (expr 57:0-57:20 (call 57:0-57:20 57:5-57:20 (global 57:0-57:4 'call') [ (local 57:5-57:15 'checktable'#17) (table 57:17-57:19)]))
+  (expr 58:0-58:20 (call 58:0-58:20 58:6-58:20 (global 58:0-58:5 'ecall') [ (local 58:6-58:16 'checktable'#17) (number 58:18-58:19 2)]))
+  (expr 60:0-60:35 (call 60:0-60:35 60:5-60:35 (global 60:0-60:4 'call') [ (local 60:5-60:18 'checkfunction'#19) (function 60:20-60:34 1 '' {60:30-60:31 end})]))
+  (expr 61:0-61:23 (call 61:0-61:23 61:6-61:23 (global 61:0-61:5 'ecall') [ (local 61:6-61:19 'checkfunction'#19) (number 61:21-61:22 2)]))
+  (expr 63:0-63:51 (call 63:0-63:51 63:5-63:51 (global 63:0-63:4 'call') [ (local 63:5-63:16 'checkthread'#21) (call 63:18-63:50 63:35-63:50 (indexname 63:18-63:34 . 'create'@63:28-63:34 (global 63:18-63:27 'coroutine')) [ (function 63:35-63:49 1 '' {63:45-63:46 end})])]))
+  (expr 64:0-64:21 (call 64:0-64:21 64:6-64:21 (global 64:0-64:5 'ecall') [ (local 64:6-64:17 'checkthread'#21) (number 64:19-64:20 2)]))
+  (expr 66:0-66:31 (call 66:0-66:31 66:5-66:31 (global 66:0-66:4 'call') [ (local 66:5-66:18 'checkuserdata'#23) (call 66:20-66:30 66:29-66:30 (global 66:20-66:28 'newproxy') [])]))
+  (expr 67:0-67:23 (call 67:0-67:23 67:6-67:23 (global 67:0-67:5 'ecall') [ (local 67:6-67:19 'checkuserdata'#23) (number 67:21-67:22 2)]))
+  (expr 69:0-69:41 (call 69:0-69:41 69:5-69:41 (global 69:0-69:4 'call') [ (local 69:5-69:16 'checkvector'#25) (call 69:18-69:40 69:32-69:40 (indexname 69:18-69:31 . 'create'@69:25-69:31 (global 69:18-69:24 'vector')) [ (number 69:32-69:33 1) (number 69:35-69:36 2) (number 69:38-69:39 3)])]))
+  (expr 70:0-70:21 (call 70:0-70:21 70:6-70:21 (global 70:0-70:5 'ecall') [ (local 70:6-70:17 'checkvector'#25) (number 70:19-70:20 2)]))
+  (expr 72:0-72:36 (call 72:0-72:36 72:5-72:36 (global 72:0-72:4 'call') [ (local 72:5-72:16 'checkbuffer'#27) (call 72:18-72:35 72:32-72:35 (indexname 72:18-72:31 . 'create'@72:25-72:31 (global 72:18-72:24 'buffer')) [ (number 72:32-72:34 10)])]))
+  (expr 73:0-73:21 (call 73:0-73:21 73:6-73:21 (global 73:0-73:5 'ecall') [ (local 73:6-73:17 'checkbuffer'#27) (number 73:19-73:20 2)]))
+  (expr 74:0-74:39 (call 74:0-74:39 74:5-74:39 (global 74:0-74:4 'call') [ (local 74:5-74:19 'checkoptbuffer'#29) (call 74:21-74:38 74:35-74:38 (indexname 74:21-74:34 . 'create'@74:28-74:34 (global 74:21-74:27 'buffer')) [ (number 74:35-74:37 10)])]))
+  (expr 75:0-75:25 (call 75:0-75:25 75:5-75:25 (global 75:0-75:4 'call') [ (local 75:5-75:19 'checkoptbuffer'#29) (nil 75:21-75:24)]))
+  (expr 76:0-76:24 (call 76:0-76:24 76:6-76:24 (global 76:0-76:5 'ecall') [ (local 76:6-76:20 'checkoptbuffer'#29) (number 76:22-76:23 2)]))
+  (localfunc 78:0-86:3 ['mutation_causes_bad_exit'#31 78:15-78:39 0] (function 78:0-86:3 1 'mutation_causes_bad_exit' ['a'#32 78:40-78:41 1 (ref 78:43-78:49 'number'@78:43-78:49)] ['count'#33 78:51-78:56 1 (ref 78:58-78:64 'number'@78:58-78:64)] ['sum'#34 78:66-78:69 1 (ref 78:71-78:77 'number'@78:71-78:77)] {78:78-86:0 end
+   (repeat 79:2-84:18 (binary 84:8-84:18 CompareEq (local 84:8-84:13 'count'#33) (number 84:17-84:18 0)) {79:8-84:2 end
+    (assign 80:4-80:11 [ (local 80:4-80:5 'a'#32)] [ (string 80:8-80:11 "s")])
+    (compound 81:4-81:16 Add (local 81:4-81:7 'sum'#34) (local 81:11-81:16 'count'#33))
+    (expr 82:4-82:25 (call 82:4-82:25 82:10-82:25 (global 82:4-82:9 'pcall') [ (function 82:10-82:24 2 '' {82:20-82:21 end})]))
+    (compound 83:4-83:14 Sub (local 83:4-83:9 'count'#33) (number 83:13-83:14 1))})
+   (return 85:2-85:12 [ (local 85:9-85:12 'sum'#34)])}))
+  (expr 88:0-88:54 (call 88:0-88:54 88:7-88:54 (global 88:0-88:6 'assert') [ (binary 88:7-88:53 CompareEq (call 88:7-88:47 88:12-88:47 (global 88:7-88:11 'call') [ (local 88:12-88:36 'mutation_causes_bad_exit'#31) (number 88:38-88:39 5) (number 88:41-88:43 10) (number 88:45-88:46 0)]) (number 88:51-88:53 55))]))
+  (return 90:0-90:12 [ (group 90:6-90:12 (string 90:7-90:11 "OK"))])}

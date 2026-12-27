@@ -713,6 +713,9 @@ The VM and the library differ in these ways:
   string`. Ruau leaves out the function and the place.
 - **Code from `loadstring`** can `require` a relative name. It counts from the module that made the code. Ruau refuses.
 - **A module that doesn't compile** is named twice in the error, where Ruau's leaves the place before the line empty.
+- **`bit32.extract` and `bit32.replace`** say which argument is wrong when the field is negative or the width isn't positive,
+  as Luau does. In Ruau both are "trying to access non-existent bits".
+- **`table.find`** stops at 2^31 - 1, as Luau does, unless it starts beyond that.
 - **Coverage counters** don't exist. They can come when a host needs them.
 
 The type checker differs where Ruau is wrong: it refuses a script that works, misses a mistake, or describes one badly.

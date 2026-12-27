@@ -141,7 +141,8 @@ priv fn table_find(mut heap: blu.vm.Heap, args: [blu.vm.Value], t: blu.vm.TableI
         if v.is_nil() { out.push(.Nil); break }
         if blu.vm.raw_equal(v, wanted) { out.push(.Number(at.to_f64())); break }
         if asks && v is .Table(_) { out.push(.Nil); out.push(.Number(at.to_f64())); break }
-        if at == std.i64.MAX { out.push(.Nil); break }
+        // Luau counts in 32 bits, and goes no further.
+        if at == std.i32.MAX.to_i64() || at == std.i64.MAX { out.push(.Nil); break }
         at += 1
     }
     heap.spend((at - first).to_u64())

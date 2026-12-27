@@ -5,6 +5,8 @@ limitedstack = true
 local plain_isyieldable = coroutine.isyieldable
 coroutine.isyieldable = function() return coroutine.running() == nil or plain_isyieldable() end
 is_native_if_supported = function() return true end
+-- `native.luau` holds much that isn't about native code, and only asks this to be sure that it runs there.
+is_native = function() return true end
 setblockallocations = function(on) assert(type(on) == "boolean") end
 cxxthrow = function() error("oops", 0) end
 local function pcallThenMultiplier(fn)

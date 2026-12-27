@@ -96,11 +96,13 @@ function table.find(...)
     local at, left = find(...)
     if not left then return at end
     local t, value = ...
-    for i = left, math.huge do
+    -- Luau counts in 32 bits.
+    for i = left, if left > 2147483647 then math.huge else 2147483647 do
         local v = rawget(t, i)
         if v == nil then return nil end
         if v == value then return i end
     end
+    return nil
 end
 
 -- Sorts the values from `first` to `last`, and keeps the order of equal ones.

@@ -29,5 +29,5 @@ test "trees of large cases match the saved ones" {
 }
 
 test "trees of whole scripts match the saved ones" {
-    provide { std.sys.Host } { check_trees("blu/corpus/scripts", 51)? }
+    provide { std.sys.Host } { check_trees("blu/corpus/scripts", 58)? }
 }
