@@ -136,8 +136,10 @@ local function say(...) local o = {} for i = 1, select('#', ...) do o[i] = show(
         statements: [
             "say(A)", "t[#t + 1] = A", "t.k = A", "table.insert(t, A)", "say(m[A])", "say(pcall(function() return A + B end))", "say(pcall(error, A))"
             "say(('abcab'):gsub('[ab]', function(c) return A and c .. c end))", "local s = {3, 1, 2} table.sort(s, function(a, b) return a < b end) say(s[1], s[3], A)"
-            "say(select('#', A, B, table.unpack(t)))", "say(string.format('%*|%*', show(A), show(B)))", "say(xpcall(function() return A .. B end, function(e) return 'h', e end))"
+            "say(select('#', A, B, table.unpack(t)))", "say(string.format('%*|%*', show(A), show(B)))", "say(xpcall(function() return A .. B end, function(e) return 'h' .. show(e) end))"
             "table.remove(t)", "collectgarbage()", "local @ = A", "local @ = A", "V = A", "V = A"
+            "say(coroutine.wrap(function(...) say(m(...)) return ... end)(A, B))", "say(coroutine.wrap(function(...) say(coroutine.yield(...)) return A .. 'b' .. B end)(A, B))"
+            "say(pcall(function() return m .. 'a' .. show(A) .. show(B) end))", "do local co = coroutine.create(function(...) return coroutine.yield(...) end) say(coroutine.resume(co, A, B)) say(coroutine.resume(co, B, A, 1)) end"
         ]
         blocks: [
             "if A then|end", "for @ = 1, 3 do|end", "for _, @ in {7, 'x', m} do|end", "for _, @ in m do|end"

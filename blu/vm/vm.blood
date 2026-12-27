@@ -246,7 +246,8 @@ fn Vm.serve(mut vm: Vm, why: Stop, library: |u16, mut Heap, [Value], mut Vec<Val
             let c: Call = vm.flow.call
             call(vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, c.at, c.args, c.then)?
         }
-        .Done => vm.finish_coroutine()?
+        .Deliver => vm.finish_call()?
+        .Done => vm.finish_coroutine()
         .Collect => {
             vm.collect_keeping([])
             .Moved
@@ -362,6 +363,7 @@ fn Vm.collect_keeping(mut vm: Vm, held: [Value]) {
     let waits = if vm.after is .Stop(why) { why is .Library(_) | .Host(_) | .Control(_) | .Start } else { false }
     let extra: Vec<Value> = held.to_vec()
     if vm.after is .Stop(why) && why is .Failed(v) { extra.push(v) }
+    if vm.after is .Stop(why) && why is .Deliver { for v in vm.results { extra.push(v) } }
     if vm.after is .Stop(why) && why is .Done { for v in vm.regs[..vm.flow.top.to_u64()] { extra.push(v) } }
     collect(mut vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, extra, if waits { .Waits } else { .Nothing })
 }
@@ -391,9 +393,10 @@ fn Vm.retry_after_collecting(mut vm: Vm) -> bool {
     let done = vm.granted - vm.flow.steps
     if vm.retried_at is .Some(last) { if done <= last + 1 { return false } }
     let in_code = vm.after is .Next || vm.after is .Moved
+    // The collector looks at what comes next for which registers are in use.
+    if in_code { vm.flow.frame.pc -= 1 }
     vm.collect_keeping([])
     vm.retried_at = .Some(vm.steps_used())
-    if in_code { vm.flow.frame.pc -= 1 }
     true
 }
 
@@ -433,12 +436,23 @@ fn Vm.catch_error(mut vm: Vm, move error: Raise) -> After fails { Raise } {
             // The handler runs on top of everything, so it can look at what failed.
             let top = vm.flow.frame.limit.to_u64()
             if vm.after is .Stop(why) && why is .Library(_) | .Host(_) | .Control(_) { top = std.num.max(top, (vm.flow.call.at + vm.flow.call.args + 1).to_u64()) }
-            ensure(mut vm.regs, top + 2)
-            vm.regs[top] = handler
-            vm.regs[top + 1] = v
             vm.after = .Moved
             vm.flow.spare = HANDLER_FRAMES
-            call(vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, top.to_u32(), 1, .Handled { at: at.to_u32(), ran_out })?
+            let tried = false
+            loop {
+                ensure(mut vm.regs, top + 2)
+                vm.regs[top] = handler
+                vm.regs[top + 1] = v
+                try { return call(vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, top.to_u32(), 1, .Handled { at: at.to_u32(), ran_out })? } catch {
+                    next => {
+                        let short = next is .Memory
+                        if short && !tried && !vm.heap.paused { tried = true; vm.collect_keeping([v]); continue }
+                        // The handler can't even start. Asking it again would never end.
+                        let result: Value = if short { error_value(vm.codes, vm.flow, mut vm.heap, next) } else { .String(vm.heap.name("error in error handling")) }
+                        return catch_at(vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, at, result)?
+                    }
+                }
+            }
         }
         .Handler { at, ran_out: again } => {
             let result: Value = if ran_out && again { v } else { .String(vm.heap.name("error in error handling")) }
@@ -446,7 +460,7 @@ fn Vm.catch_error(mut vm: Vm, move error: Raise) -> After fails { Raise } {
         }
         .Nobody => {
             if vm.flow.id.raw == 0 { return .Stop(.Failed(v)) }
-            vm.kill(v)?
+            vm.kill(v)
         }
     }
 }

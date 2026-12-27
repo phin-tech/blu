@@ -63,17 +63,19 @@ fn Vm.resume_coroutine(mut vm: Vm, args: [Value]) -> After fails { Raise } {
         vm.results.push(.String(vm.heap.name(text)))
         return vm.finish_call()?
     }
+    let entry: Option<Value> = vm.heap.thread(id).entry
+    // A coroutine that hasn't started has no registers yet. After the switch, this can't be tried again.
+    if entry is .Some(_) { vm.heap.charge(args.len() * VALUE_BYTES)? }
     vm.heap.threads.items[id.index()].resumer = .Some(vm.flow.id)
     vm.switch_to(id, .Normal)
     vm.flow.below = depth
-    vm.results = args[1..].to_vec()
-    vm.after = .Moved
-    let .Some(entry) = vm.heap.thread(id).entry else { return vm.finish_call()? }
+    let .Some(function) = entry else { vm.results = args[1..].to_vec(); return .Stop(.Deliver) }
     vm.heap.threads.items[id.index()].entry = .None
-    make_room(mut vm.regs, mut vm.heap, args.len() + 1)?
-    vm.regs[0] = entry
+    ensure(mut vm.regs, args.len())
+    vm.regs[0] = function
     for i in 1..args.len() { let v: Value = args[i]; vm.regs[i] = v }
-    call(vm.codes, mut vm.regs, mut vm.flow, mut vm.heap, 0, args.len().to_u32() - 1, .Finish)?
+    vm.flow.call = Call { at: 0, args: args.len().to_u32() - 1, then: .Finish }
+    .Stop(.Start)
 }
 
 /// Why a coroutine stops running.
@@ -81,34 +83,33 @@ fn Vm.resume_coroutine(mut vm: Vm, args: [Value]) -> After fails { Raise } {
 priv enum Leaving { Yields, Returns, Fails }
 
 /// Goes back to whoever resumed the running coroutine, with these results.
-fn Vm.back_to_resumer(mut vm: Vm, why: Leaving, values: [Value]) -> After fails { Raise } {
+fn Vm.back_to_resumer(mut vm: Vm, why: Leaving, values: [Value]) -> After {
     let here = vm.flow.id.index()
     let .Some(resumer) = vm.heap.threads.items[here].resumer else { return .Stop(.Done) }
     vm.heap.threads.items[here].resumer = .None
     vm.switch_to(resumer, if why == .Yields { .Suspended } else { .Dead })
     vm.results = [.Bool(why != .Fails)]
     for v in values { vm.results.push(v) }
-    vm.after = .Moved
-    vm.finish_call()?
+    .Stop(.Deliver)
 }
 
 fn Vm.yield_values(mut vm: Vm, args: [Value]) -> After fails { Raise } {
     if vm.flow.id.raw == 0 { fail .Message("attempt to yield from outside a coroutine") }
-    vm.back_to_resumer(.Yields, args)?
+    vm.back_to_resumer(.Yields, args)
 }
 
 /// The coroutine's own function has returned.
-fn Vm.finish_coroutine(mut vm: Vm) -> After fails { Raise } {
+fn Vm.finish_coroutine(mut vm: Vm) -> After {
     let values = vm.regs[..vm.flow.top.to_u64()].to_vec()
     vm.regs = []
-    vm.back_to_resumer(.Returns, values)?
+    vm.back_to_resumer(.Returns, values)
 }
 
 /// Ends the running coroutine with an error. Its frames stay, for a traceback.
-fn Vm.kill(mut vm: Vm, error: Value) -> After fails { Raise } {
+fn Vm.kill(mut vm: Vm, error: Value) -> After {
     close_cells(vm.regs, mut vm.flow, mut vm.heap, 0)
     vm.heap.threads.items[vm.flow.id.index()].death = .Some(error)
-    vm.back_to_resumer(.Fails, [error])?
+    vm.back_to_resumer(.Fails, [error])
 }
 
 fn Vm.close_coroutine(mut vm: Vm, args: [Value]) -> () fails { Raise } {

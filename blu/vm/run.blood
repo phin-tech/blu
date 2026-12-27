@@ -536,6 +536,10 @@ priv fn iterate(codes: [Code], mut regs: Vec<Value>, mut f: Flow, mut heap: Heap
     if !(v is .Function(_)) {
         let handler = heap.handler(v, .Iter)
         if !handler.is_nil() {
+            // Once the registers have changed, this can't be tried again.
+            if (if handler is .Function(id) { Option.Some(id) } else { callable(heap, handler)? }) is .Some(id) {
+                make_room(mut regs, mut heap, b.to_u64() + 3 + registers_of(codes, heap, id))?
+            }
             regs[b.to_u64()] = handler
             regs[b.to_u64() + 1] = v
             let after = call(codes, mut regs, mut f, mut heap, b, 1, .Results(3))?

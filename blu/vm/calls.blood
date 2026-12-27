@@ -22,8 +22,10 @@ priv enum Stop {
     OutOfSteps
     /// The heap has grown enough to look for garbage.
     Collect
-    /// The host has asked for the pending call.
+    /// The host has asked for the pending call, or a coroutine is about to make its first.
     Start
+    /// Another coroutine has left `Vm.results` for the pending call.
+    Deliver
     /// No script caught this error.
     Failed(Value)
 }
@@ -36,8 +38,9 @@ priv fn call(
     let callee: Value = regs[at.to_u64()]
     let .Some(id) = if callee is .Function(id) { Option.Some(id) } else { callable(heap, callee)? } else { return .Next }
     if !(callee is .Function(_)) {
-        // The handler gets the value that was called as its first argument.
-        make_room(mut regs, mut heap, at.to_u64() + 2 + args.to_u64())?
+        // The handler gets the value that was called as its first argument. Once the arguments have moved, the call can't be
+        // tried again, so this also makes the room that `enter` needs.
+        make_room(mut regs, mut heap, at.to_u64() + 2 + args.to_u64() + registers_of(codes, heap, id))?
         let i = at.to_u64() + args.to_u64()
         while i > at.to_u64() { let v: Value = regs[i]; regs[i + 1] = v; i -= 1 }
         regs[at.to_u64() + 1] = callee
@@ -52,6 +55,11 @@ priv fn call(
         .Control(.Xpcall) => protect(codes, mut regs, mut f, mut heap, .Xpcall, at, args, then)?
         .Control(which) => { f.call = Call { at, args, then }; .Stop(.Control(which)) }
     }
+}
+
+/// How many registers the function has, if it's a script's.
+priv fn registers_of(codes: [Code], heap: Heap, id: ClosureId) -> u64 {
+    if heap.closure(id).callee is .Luau(function) { codes[function.index()].registers.to_u64() } else { 0 }
 }
 
 priv fn callable(heap: Heap, v: Value) -> Option<ClosureId> fails { Raise } {
@@ -148,6 +156,13 @@ priv fn protect(
     if role == .Xpcall {
         let handler: Value = if args < 2 { .Nil } else { regs[at.to_u64() + 2] }
         if !(handler is .Function(_)) { fail .Text { bytes: std.bytes.of_str(bad_handler(handler, args)), level: 0 } }
+    }
+    // Once the registers and frames have changed, this can't be tried again.
+    let callee: Value = regs[at.to_u64() + 1]
+    let runs: Value = if callee is .Function(_) { callee } else { heap.handler(callee, .Call) }
+    if runs is .Function(id) { make_room(mut regs, mut heap, at.to_u64() + 3 + args.to_u64() + registers_of(codes, heap, id))? }
+    if role == .Xpcall {
+        let handler: Value = regs[at.to_u64() + 2]
         // The call's own register keeps the handler, and the other arguments move down over it.
         regs[at.to_u64()] = handler
         for i in at.to_u64() + 2..(at + args).to_u64() { let v: Value = regs[i + 1]; regs[i] = v }

@@ -13,6 +13,8 @@ pub struct Run {
     pub ambient: blu.vm.Ambient = blu.vm.Ambient {}
     /// Collect garbage between slices: all the first ones, and then now and then.
     pub collect: bool = false
+    /// Leave no memory at each stop, but enough garbage to go on once that's collected. See `run_short`.
+    pub short: bool = false
     pub level: blu.bytecode.OptimizationLevel = .Full
 }
 
@@ -67,6 +69,10 @@ priv fn finish(mut vm: blu.vm.Vm, run: Run, mut out: Vec<u8>) {
             }
             .OutOfSteps => {
                 turn += 1
+                if run.short {
+                    // Being short all the time means collecting all the time, which takes long.
+                    if turn < 1_000 || turn % 50 == 0 { run_short(mut vm) } else { vm.heap.limits.max_memory_bytes = std.u64.MAX }
+                }
                 if run.collect && (turn < 2_000 || turn % 1_000 == 0) {
                     vm.collect_garbage()
                     if turn % 400 == 0 && vm.audit() is .Some(problem) { out.push_str("audit: $problem\n"); return }
@@ -76,6 +82,23 @@ priv fn finish(mut vm: blu.vm.Vm, run: Run, mut out: Vec<u8>) {
     }
     out.push_str("error: still running\n")
 }
+
+/// Has the VM refuse whatever asks for memory next. There's garbage, so it can collect that and do the same thing once more.
+/// A script that owes steps may have just been refused, and then its second try must go through.
+priv fn run_short(mut vm: blu.vm.Vm) {
+    if vm.steps_owed() > 0 { return }
+    vm.heap.limits.max_memory_bytes = std.u64.MAX
+    vm.collect_garbage()
+    let garbage: Vec<u8> = Vec.filled(50_000, 'g')
+    // Without the garbage, scripts would get errors, and the tests count those.
+    vm.heap.limits.max_memory_bytes = try { let _ = vm.heap.text(garbage)?; vm.heap.bytes_used() } catch {
+        blu.vm.Raise.Memory | blu.vm.Raise.Message(_) | blu.vm.Raise.Text { .. } | blu.vm.Raise.Thrown(_) => 0
+    }
+}
+
+/// Whether a script did the same when it ran short of memory. In a few places the VM can't try again, and then the script gets
+/// an error that says so.
+priv fn same_when_short(want: str, got: str) -> bool { got == want || got.contains("memory limit exceeded") }
 
 /// Checks what a script prints: in one go, stopping after every step, and with a collection at each stop.
 priv fn check_output(name: str, source: [u8], saved: str) needs { std.test.Asserts } {

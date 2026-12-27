@@ -159,7 +159,8 @@ pub fn push_text(mut out: Vec<u8>, heap: Heap, v: Value) {
     if v is .Number(n) { out.push_str(number_text(n)) }
 }
 
-/// Joins the registers from `first` to `end`, starting on the right, as `..` does.
+/// Joins the registers from `first` to `end`, starting on the right, as `..` does. They stay as they are, because this
+/// is done once more after memory ran out.
 @inline(never)
 priv fn concat(codes: [Code], mut regs: Vec<Value>, mut f: Flow, mut heap: Heap, dst: u32, first: u32, end: u32) -> After fails { Raise } {
     let last = end
@@ -167,23 +168,20 @@ priv fn concat(codes: [Code], mut regs: Vec<Value>, mut f: Flow, mut heap: Heap,
         let start = last
         while start >= first && is_text(regs[start.to_u64()]) { if start == first { break }; start -= 1 }
         if !is_text(regs[start.to_u64()]) { start += 1 }
+        let b: Value = regs[last.to_u64()]
         if start < last {
             let joined: Vec<u8> = []
             for i in start..=last { push_text(mut joined, heap, regs[i.to_u64()]) }
             if joined.len() > heap.limits.max_string_bytes { fail .Message("string concatenation result too large") }
             heap.spend(joined.len())
-            regs[start.to_u64()] = .String(heap.text(joined)?)
+            b = .String(heap.text(joined)?)
             last = start
         }
-        if last == first { break }
+        if last == first { regs[dst.to_u64()] = b; return .Moved }
         let a: Value = regs[last.to_u64() - 1]
-        let b: Value = regs[last.to_u64()]
         let handler = heap.handler(a, .Concat)
         if handler.is_nil() { handler = heap.handler(b, .Concat) }
         if handler.is_nil() { fail .Message("attempt to concatenate ${a.type_name()} with ${b.type_name()}") }
         return call_handler(codes, mut regs, mut f, mut heap, handler, [a, b], .Concat { dst, first, last })?
     }
-    let v: Value = regs[first.to_u64()]
-    regs[dst.to_u64()] = v
-    .Moved
 }

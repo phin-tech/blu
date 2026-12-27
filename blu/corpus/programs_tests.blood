@@ -7,6 +7,52 @@ test "stopping a script anywhere, and collecting there, changes nothing" (seed: 
     for _ in 0..8 { check_program(mut t, seed) }
 }
 
+test "a script that runs short of memory anywhere does the same, or gets an error that says so" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let (same, all) = (0u64, 0u64)
+    let problem = ""
+    for _ in 0..12 {
+        let p = new_program(untyped_pieces())
+        write_statements(mut p, mut t, |_| true)
+        let source = std.bytes.of_str(p.out)
+        let want = output_of("random", source, Run { slice: 10_000, slices: 1, prints: 2_000 })
+        if want == "" || want.ends_with("error: still running\n") { continue }
+        for slice in [1u64, 3] {
+            let got = output_of("random", source, Run { slice, slices: 1_000_000, short: true })
+            if !same_when_short(want, got) { problem = "${p.out}\n$slice steps at a time\nwant $want\ngot $got" }
+            all += 1
+            if got == want { same += 1 }
+        }
+    }
+    std.test.assert_eq("a script that ran short of memory", problem, "")
+    // If most scripts ended with that error, this would test nothing.
+    assert same * 2 >= all
+}
+
+/// Whatever starts a function has to be able to start it once more, after memory for its registers was refused.
+test "a function with many registers starts when memory is short" {
+    let locals = "local r = 1 ".repeat(150)
+    for (what, source, want) in [
+        ("a coroutine's first call", "print(select(2, coroutine.resume(coroutine.create(big), 'a', 'b')))", "a b\n")
+        ("what resume and yield give", "local co = coroutine.wrap(function(a) local b, c = coroutine.yield(a, 'y') return big(b .. c) end) print(co('x')) print(co('p', 'q'))", "x y\npq nil\n")
+        ("a table that's called", "local o = setmetatable({}, {__call = function(self, ...) return big(...) end}) coroutine.wrap(function() print(o('a', 'last')) end)()", "a last\n")
+        ("a table whose handler is large", "local o = setmetatable({}, {__call = function(self, a, b) @ return a, b end}) coroutine.wrap(function() print(o('a', 'last')) end)()", "a last\n")
+        ("a loop over an object", "local o = setmetatable({5, 6}, {__iter = function(self) @ return next, self end}) coroutine.wrap(function() for k, v in o do print(k, v) end end)()", "1 5\n2 6\n")
+        ("joining text", "local o = setmetatable({}, {__concat = function(a, b) @ return b end}) coroutine.wrap(function(a) print(o .. a .. 'b' .. a) end)('a')", "aba\n")
+        ("passing on arguments", "local function pass(...) return big(...) end coroutine.wrap(function() print(pass('a', 'b')) end)()", "a b\n")
+        ("the handler of xpcall", "coroutine.wrap(function() print(xpcall(error, function(e) @ return e end, 'oops')) end)()", "false oops\n")
+        ("a protected call", "coroutine.wrap(function() print(pcall(big, 'a', 'b')) end)()", "true a b\n")
+    ] {
+        let script = "local function big(a, b) @ return a, b end ${source}".replace("@", locals).replace("print(", "say(")
+        // `print` puts tabs between what it gets.
+        let text = "local function say(...) local o = {...} for i = 1, select('#', ...) do o[i] = tostring(o[i]) end print(table.concat(o, ' ')) end $script"
+        std.test.assert_eq(what, output_of("random", std.bytes.of_str(text), Run {}), want)
+        for slice in 1u64..=4 {
+            std.test.assert_eq("$what, $slice steps at a time", output_of("random", std.bytes.of_str(text), Run { slice, slices: 100_000, short: true }), want)
+        }
+    }
+}
+
 priv fn check_program(mut t: std.Tape, seed: u64) needs { std.test.Asserts } {
     let p = new_program(untyped_pieces())
     write_statements(mut p, mut t, |_| true)
