@@ -2,7 +2,7 @@ namespace blu.typecheck
 
 test "a type function checks literal singleton arguments before application and respects a local types binding" (seed: u64, mut t: std.Tape) {
     let shadowed = t.pick(2) == 1
-    let arg = ["5", "{}", "{1, 2}", "{name = 42}", "nil", "false", "'name'"][t.pick(7)]
+    let arg = ["5", "{}", "{1, 2}", "{name = 42}", "nil", "false", "'name'"][t.pick(7)].clone()
     let invalid = arg == "5" || arg.starts_with("{")
     let callee = "types"
     while t.pick(3) == 1 { callee = "($callee)" }

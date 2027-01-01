@@ -6,7 +6,7 @@ namespace blu.bytecode
 @derive(Copy, Eq, Ord, Hash, std.arena.Ordinal)
 pub struct TextId { priv raw: u32 }
 
-pub impl std.Show for TextId { fn show(id: TextId, mut out: str) { out.push("text ${id.raw}") } }
+impl std.Show for TextId { fn show(id: TextId, mut out: str) { out.push("text ${id.raw}") } }
 
 @derive(Copy)
 priv enum Value {

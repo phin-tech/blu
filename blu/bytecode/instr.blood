@@ -32,12 +32,12 @@ pub struct UpvalueId { priv raw: u8 }
 @derive(Copy, Eq, Ord, Hash, std.arena.Ordinal)
 pub struct Pc { priv raw: u32 }
 
-pub impl std.Show for Reg { fn show(r: Reg, mut out: str) { out.push("R${r.raw}") } }
-pub impl std.Show for ConstId { fn show(k: ConstId, mut out: str) { out.push("K${k.raw}") } }
-pub impl std.Show for NearConst { fn show(k: NearConst, mut out: str) { out.push("K${k.raw}") } }
-pub impl std.Show for ProtoId { fn show(p: ProtoId, mut out: str) { out.push("P${p.raw}") } }
-pub impl std.Show for UpvalueId { fn show(u: UpvalueId, mut out: str) { out.push("U${u.raw}") } }
-pub impl std.Show for Pc { fn show(pc: Pc, mut out: str) { out.push("@${pc.raw}") } }
+impl std.Show for Reg { fn show(r: Reg, mut out: str) { out.push("R${r.raw}") } }
+impl std.Show for ConstId { fn show(k: ConstId, mut out: str) { out.push("K${k.raw}") } }
+impl std.Show for NearConst { fn show(k: NearConst, mut out: str) { out.push("K${k.raw}") } }
+impl std.Show for ProtoId { fn show(p: ProtoId, mut out: str) { out.push("P${p.raw}") } }
+impl std.Show for UpvalueId { fn show(u: UpvalueId, mut out: str) { out.push("U${u.raw}") } }
+impl std.Show for Pc { fn show(pc: Pc, mut out: str) { out.push("@${pc.raw}") } }
 
 /// How many values an instruction takes or gives.
 @derive(Copy, Eq)
@@ -47,7 +47,7 @@ pub enum Count {
     Rest
 }
 
-pub impl std.Show for Count {
+impl std.Show for Count {
     fn show(c: Count, mut out: str) {
         match c {
             .Exactly(n) => out.push("$n")
